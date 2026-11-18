@@ -71,7 +71,7 @@ public class BookingService {
 
     @Transactional
     public BookingResponse confirm(Long bookingId, Long userId) {
-        Booking booking = findBooking(bookingId);
+        Booking booking = findBookingForUpdate(bookingId);
         requireOwner(booking, userId);
         if (booking.getStatus() == BookingStatus.CONFIRMED) {
             return BookingResponse.from(booking);
@@ -91,7 +91,7 @@ public class BookingService {
 
     @Transactional
     public BookingResponse cancel(Long bookingId, Long userId) {
-        Booking booking = findBooking(bookingId);
+        Booking booking = findBookingForUpdate(bookingId);
         requireOwner(booking, userId);
         if (booking.getStatus() == BookingStatus.CANCELLED) {
             return BookingResponse.from(booking);
@@ -115,6 +115,12 @@ public class BookingService {
     private Booking findBooking(Long id) {
         return bookingRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Booking " + id + " not found"));
+    }
+
+    private Booking findBookingForUpdate(Long id) {
+        return bookingRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Booking " + id + " not found"));
+
     }
 
     private void requireOwner(Booking booking, Long userId) {
